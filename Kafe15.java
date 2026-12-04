@@ -26,21 +26,87 @@ public class Kafe15 {
         return hargaTotal;
     }
 
+    public static int hitungDiskon(int total, String kodePromo, boolean isMember) {
+        int persenDiskon = 0;
+
+        if (kodePromo.equalsIgnoreCase("DISKON50")) {
+            persenDiskon += 50;
+        } else if (kodePromo.equalsIgnoreCase("DISKON30")) {
+            persenDiskon += 30;
+        } else if (!kodePromo.equalsIgnoreCase("TIDAK")) {
+            System.out.println("Kode promo invalid");
+        }
+
+        if (isMember) {
+            persenDiskon += 10;
+        }
+
+        int diskon = total * persenDiskon / 100;
+
+        return diskon;
+    }
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        Menu("Andi", true);
+        String namaPelanggan;
+        String statusMember;
+        boolean ismemeber;
 
-        System.out.print("\nMasukkan nomor menu yang ingin Anda pesan: ");
-        int pilihanMenu = sc.nextInt();
+        System.out.println("Masukkan nama pelanggan: ");
+        namaPelanggan = sc.nextLine();
+        System.out.println("Apakah anda member? (yes/no): ");
+        statusMember = sc.nextLine();
+        ismemeber = statusMember.equalsIgnoreCase("yes");
 
-        System.out.print("Masukkan jumlah item yang ingin dipesan: ");
-        int banyakItem = sc.nextInt();
+        Menu(null, false);
 
-        int totalBayar = hitungTotalHargaNoAbsen(pilihanMenu, banyakItem);
+        System.out.print("\nMasukkan jumlah jenis menu yang dipesan: ");
+        int jumlahJenis = sc.nextInt();
 
-        System.out.println("Total harga untuk pesanan Anda: Rp" + totalBayar);
+        int totalBayar = 0;
 
+        for (int i = 1; i <= jumlahJenis; i++) {
+            System.out.println("\nPesanan ke-" + i);
+
+            System.out.print("Masukkan nomor menu: ");
+            int pilihanMenu = sc.nextInt();
+
+            if (pilihanMenu < 1 || pilihanMenu > 6) {
+                System.out.println("Menu tidak tersedia");
+                continue;
+            }
+
+            System.out.print("Masukkan banyak item: ");
+            int banyakItem = sc.nextInt();
+
+            if (banyakItem <= 0) {
+                System.out.println("Jumlah item tidak valid");
+                continue;
+            }
+
+            int subtotal = hitungTotalHargaNoAbsen(pilihanMenu, banyakItem);
+
+            totalBayar += subtotal;
+        }
+
+        sc.nextLine();
+
+        System.out.print("\nMasukkan kode promo (DISKON50/DISKON30/TIDAK): ");
+        String kodePromo = sc.nextLine();
+
+        boolean isMember = true;
+
+        int diskon = hitungDiskon(totalBayar, kodePromo, isMember);
+
+        int totalAkhir = totalBayar - diskon;
+
+        System.out.println("\n===== STRUK PEMBAYARAN =====");
+        System.out.println("Nama pelanggan : " + namaPelanggan);
+        System.out.println("Total harga    : Rp" + totalBayar);
+        System.out.println("Besar diskon   : Rp" + diskon);
+        System.out.println("Total dibayar  : Rp" + totalAkhir);
+        System.out.println("============================");
+        
         sc.close();
     }
 }
